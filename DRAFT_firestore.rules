@@ -1,0 +1,377 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(ownerId) {
+      return isVerified() && request.auth.uid == ownerId;
+    }
+
+    function isValidSlug(slug) {
+      return slug in ['megasena', 'lotofacil', 'quina'];
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    // --- Validation Blueprints ---
+    function isValidModalidade(data) {
+      return data.keys().hasAll([
+        'ownerId', 'slug', 'nome', 'minNumero', 'maxNumero',
+        'dezenasSorteadas', 'minDezenasAposta', 'maxDezenasAposta',
+        'faixasAcerto', 'ativo', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'slug', 'nome', 'minNumero', 'maxNumero',
+        'dezenasSorteadas', 'minDezenasAposta', 'maxDezenasAposta',
+        'faixasAcerto', 'ativo', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isValidSlug(data.slug)
+      && data.nome is string && data.nome.size() >= 2 && data.nome.size() <= 64
+      && data.minNumero is int && data.minNumero >= 1 && data.minNumero <= 100
+      && data.maxNumero is int && data.maxNumero >= data.minNumero && data.maxNumero <= 100
+      && data.dezenasSorteadas is int && data.dezenasSorteadas >= 1 && data.dezenasSorteadas <= 30
+      && data.minDezenasAposta is int && data.minDezenasAposta >= 1 && data.minDezenasAposta <= 30
+      && data.maxDezenasAposta is int && data.maxDezenasAposta >= data.minDezenasAposta && data.maxDezenasAposta <= 30
+      && data.faixasAcerto is list && data.faixasAcerto.size() >= 1 && data.faixasAcerto.size() <= 15 && data.faixasAcerto[0] is int
+      && data.ativo is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidConcurso(data) {
+      return data.keys().hasAll([
+        'ownerId', 'modalidadeId', 'modalidadeSlug', 'numero',
+        'dataSorteio', 'fonte', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'modalidadeId', 'modalidadeSlug', 'numero',
+        'dataSorteio', 'fonte', 'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isValidId(data.modalidadeId)
+      && isValidSlug(data.modalidadeSlug)
+      && data.numero is int && data.numero >= 1 && data.numero <= 1000000
+      && isValidDateStr(data.dataSorteio)
+      && data.fonte is string && data.fonte.size() >= 2 && data.fonte.size() <= 120
+      && data.status in ['oficial', 'atualizado']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidResultado(data) {
+      return data.keys().hasAll([
+        'ownerId', 'concursoDocId', 'modalidadeSlug', 'numeroConcurso',
+        'dataSorteio', 'dezenas', 'acumulou', 'fonte', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'concursoDocId', 'modalidadeSlug', 'numeroConcurso',
+        'dataSorteio', 'dezenas', 'acumulou', 'fonte', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isValidId(data.concursoDocId)
+      && isValidSlug(data.modalidadeSlug)
+      && data.numeroConcurso is int && data.numeroConcurso >= 1 && data.numeroConcurso <= 1000000
+      && isValidDateStr(data.dataSorteio)
+      && data.dezenas is list && data.dezenas.size() >= 5 && data.dezenas.size() <= 20 && data.dezenas[0] is int
+      && data.acumulou is bool
+      && data.fonte is string && data.fonte.size() >= 2 && data.fonte.size() <= 120
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidDesdobramento(data) {
+      return data.keys().hasAll([
+        'ownerId', 'modalidadeId', 'modalidadeSlug', 'nome', 'numerosBase',
+        'dezenasPorJogo', 'quantidadeJogos', 'statusConferencia',
+        'totalConferencias', 'ultimoConcursoConferido', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'modalidadeId', 'modalidadeSlug', 'nome', 'numerosBase',
+        'dezenasPorJogo', 'quantidadeJogos', 'statusConferencia',
+        'totalConferencias', 'ultimoConcursoConferido', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isValidId(data.modalidadeId)
+      && isValidSlug(data.modalidadeSlug)
+      && data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 120
+      && data.numerosBase is list && data.numerosBase.size() >= 5 && data.numerosBase.size() <= 80 && data.numerosBase[0] is int
+      && data.dezenasPorJogo is int && data.dezenasPorJogo >= 5 && data.dezenasPorJogo <= 20
+      && data.quantidadeJogos is int && data.quantidadeJogos >= 1 && data.quantidadeJogos <= 500
+      && data.statusConferencia in ['nao_conferido', 'conferido']
+      && data.totalConferencias is int && data.totalConferencias >= 0 && data.totalConferencias <= 10000
+      && data.ultimoConcursoConferido is int && data.ultimoConcursoConferido >= 0 && data.ultimoConcursoConferido <= 1000000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCombinacao(data) {
+      return data.keys().hasAll([
+        'ownerId', 'desdobramentoId', 'modalidadeSlug', 'indice', 'dezenas', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'desdobramentoId', 'modalidadeSlug', 'indice', 'dezenas', 'createdAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isValidId(data.desdobramentoId)
+      && isValidSlug(data.modalidadeSlug)
+      && data.indice is int && data.indice >= 1 && data.indice <= 500
+      && data.dezenas is list && data.dezenas.size() >= 5 && data.dezenas.size() <= 20 && data.dezenas[0] is int
+      && data.createdAt is timestamp;
+    }
+
+    function isValidConferencia(data) {
+      return data.keys().hasAll([
+        'ownerId', 'modalidadeSlug', 'concursoNumero', 'dataSorteio',
+        'dezenasSorteadas', 'tipoOrigem', 'desdobramentoId', 'desdobramentoNome',
+        'totalJogos', 'totalPremiados', 'melhorAcerto', 'resumoAcertos',
+        'jogosConferidos', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'modalidadeSlug', 'concursoNumero', 'dataSorteio',
+        'dezenasSorteadas', 'tipoOrigem', 'desdobramentoId', 'desdobramentoNome',
+        'totalJogos', 'totalPremiados', 'melhorAcerto', 'resumoAcertos',
+        'jogosConferidos', 'createdAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isValidSlug(data.modalidadeSlug)
+      && data.concursoNumero is int && data.concursoNumero >= 1 && data.concursoNumero <= 1000000
+      && isValidDateStr(data.dataSorteio)
+      && data.dezenasSorteadas is list && data.dezenasSorteadas.size() >= 5 && data.dezenasSorteadas.size() <= 20 && data.dezenasSorteadas[0] is int
+      && data.tipoOrigem in ['desdobramento', 'manual']
+      && data.desdobramentoId is string && data.desdobramentoId.size() <= 128
+      && data.desdobramentoNome is string && data.desdobramentoNome.size() >= 1 && data.desdobramentoNome.size() <= 120
+      && data.totalJogos is int && data.totalJogos >= 1 && data.totalJogos <= 500
+      && data.totalPremiados is int && data.totalPremiados >= 0 && data.totalPremiados <= 500
+      && data.melhorAcerto is int && data.melhorAcerto >= 0 && data.melhorAcerto <= 20
+      && data.resumoAcertos is map && data.resumoAcertos.size() <= 25
+      && data.jogosConferidos is list && data.jogosConferidos.size() >= 1 && data.jogosConferidos.size() <= 500 && data.jogosConferidos[0] is map
+      && data.createdAt is timestamp;
+    }
+
+    function isValidConfiguracao(data) {
+      return data.keys().hasAll([
+        'ownerId', 'modalidadePadrao', 'atualizacaoAutomatica',
+        'intervaloMinutos', 'tema', 'emailProprietario', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'modalidadePadrao', 'atualizacaoAutomatica',
+        'intervaloMinutos', 'tema', 'emailProprietario', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isValidSlug(data.modalidadePadrao)
+      && data.atualizacaoAutomatica is bool
+      && data.intervaloMinutos is int && data.intervaloMinutos >= 15 && data.intervaloMinutos <= 1440
+      && data.tema in ['light', 'dark']
+      && data.emailProprietario is string && data.emailProprietario.size() >= 3 && data.emailProprietario.size() <= 160
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidLogAtualizacao(data) {
+      return data.keys().hasAll([
+        'ownerId', 'modalidadeSlug', 'tipo', 'status', 'fonte',
+        'concursosEncontrados', 'concursosNovos', 'mensagem', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'modalidadeSlug', 'tipo', 'status', 'fonte',
+        'concursosEncontrados', 'concursosNovos', 'mensagem', 'createdAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.modalidadeSlug in ['megasena', 'lotofacil', 'quina', 'todas']
+      && data.tipo in ['manual', 'automatica']
+      && data.status in ['sucesso', 'erro', 'parcial']
+      && data.fonte is string && data.fonte.size() >= 2 && data.fonte.size() <= 120
+      && data.concursosEncontrados is int && data.concursosEncontrados >= 0 && data.concursosEncontrados <= 100000
+      && data.concursosNovos is int && data.concursosNovos >= 0 && data.concursosNovos <= 100000
+      && data.mensagem is string && data.mensagem.size() >= 1 && data.mensagem.size() <= 1000
+      && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    match /modalidades/{modalidadeDocId} {
+      allow get: if isValidId(modalidadeDocId) && isVerified() && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(modalidadeDocId)
+        && isValidModalidade(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(modalidadeDocId)
+        && isValidModalidade(incoming())
+        && isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().slug == existing().slug
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['ativo', 'nome', 'updatedAt']);
+      allow delete: if isValidId(modalidadeDocId) && isOwner(existing().ownerId);
+    }
+
+    match /concursos/{concursoDocId} {
+      allow get: if isValidId(concursoDocId) && isVerified() && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(concursoDocId)
+        && isValidConcurso(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/modalidades/$(incoming().modalidadeId)).data.ownerId == request.auth.uid;
+      allow update: if isVerified()
+        && isValidId(concursoDocId)
+        && isValidConcurso(incoming())
+        && isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().modalidadeId == existing().modalidadeId
+        && incoming().modalidadeSlug == existing().modalidadeSlug
+        && incoming().numero == existing().numero
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['dataSorteio', 'fonte', 'status', 'updatedAt']);
+      allow delete: if isValidId(concursoDocId) && isOwner(existing().ownerId);
+    }
+
+    match /resultados/{resultadoDocId} {
+      allow get: if isValidId(resultadoDocId) && isVerified() && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(resultadoDocId)
+        && isValidResultado(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/concursos/$(incoming().concursoDocId)).data.ownerId == request.auth.uid;
+      allow update: if isVerified()
+        && isValidId(resultadoDocId)
+        && isValidResultado(incoming())
+        && isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().concursoDocId == existing().concursoDocId
+        && incoming().modalidadeSlug == existing().modalidadeSlug
+        && incoming().numeroConcurso == existing().numeroConcurso
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['dataSorteio', 'dezenas', 'acumulou', 'fonte', 'updatedAt']);
+      allow delete: if isValidId(resultadoDocId) && isOwner(existing().ownerId);
+    }
+
+    match /desdobramentos/{desdobramentoId} {
+      allow get: if isValidId(desdobramentoId) && isVerified() && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(desdobramentoId)
+        && isValidDesdobramento(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/modalidades/$(incoming().modalidadeId)).data.ownerId == request.auth.uid;
+      allow update: if isVerified()
+        && isValidId(desdobramentoId)
+        && isValidDesdobramento(incoming())
+        && isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().modalidadeId == existing().modalidadeId
+        && incoming().modalidadeSlug == existing().modalidadeSlug
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['nome', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['statusConferencia', 'totalConferencias', 'ultimoConcursoConferido', 'updatedAt'])
+        );
+      allow delete: if isValidId(desdobramentoId) && isOwner(existing().ownerId);
+    }
+
+    match /combinacoes/{combinacaoId} {
+      allow get: if isValidId(combinacaoId) && isVerified() && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(combinacaoId)
+        && isValidCombinacao(incoming())
+        && incoming().createdAt == request.time
+        && getAfter(/databases/$(database)/documents/desdobramentos/$(incoming().desdobramentoId)).data.ownerId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isValidId(combinacaoId) && isOwner(existing().ownerId);
+    }
+
+    match /conferencias/{conferenciaId} {
+      allow get: if isValidId(conferenciaId) && isVerified() && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(conferenciaId)
+        && isValidConferencia(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(conferenciaId) && isOwner(existing().ownerId);
+    }
+
+    match /configuracoes/{configDocId} {
+      allow get: if isValidId(configDocId) && isOwner(configDocId) && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if false;
+      allow create: if isVerified()
+        && isValidId(configDocId)
+        && configDocId == request.auth.uid
+        && isValidConfiguracao(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(configDocId)
+        && configDocId == request.auth.uid
+        && isValidConfiguracao(incoming())
+        && isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'modalidadePadrao', 'atualizacaoAutomatica', 'intervaloMinutos',
+          'tema', 'emailProprietario', 'updatedAt'
+        ]);
+      allow delete: if isValidId(configDocId) && isOwner(configDocId) && isOwner(existing().ownerId);
+    }
+
+    match /logs_atualizacao/{logId} {
+      allow get: if isValidId(logId) && isVerified() && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(logId)
+        && isValidLogAtualizacao(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(logId) && isOwner(existing().ownerId);
+    }
+  }
+}

@@ -1,0 +1,549 @@
+{
+  "entities": {
+    "Modalidade": {
+      "title": "Modalidade",
+      "description": "Configuracao de modalidade loterica suportada pelo sistema",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "enum": ["megasena", "lotofacil", "quina"],
+          "maxLength": 32
+        },
+        "nome": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "minNumero": {
+          "type": "integer"
+        },
+        "maxNumero": {
+          "type": "integer"
+        },
+        "dezenasSorteadas": {
+          "type": "integer"
+        },
+        "minDezenasAposta": {
+          "type": "integer"
+        },
+        "maxDezenasAposta": {
+          "type": "integer"
+        },
+        "faixasAcerto": {
+          "type": "array"
+        },
+        "ativo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "slug",
+        "nome",
+        "minNumero",
+        "maxNumero",
+        "dezenasSorteadas",
+        "minDezenasAposta",
+        "maxDezenasAposta",
+        "faixasAcerto",
+        "ativo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Concurso": {
+      "title": "Concurso",
+      "description": "Metadados de um concurso oficial de loteria",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "modalidadeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "modalidadeSlug": {
+          "type": "string",
+          "enum": ["megasena", "lotofacil", "quina"],
+          "maxLength": 32
+        },
+        "numero": {
+          "type": "integer"
+        },
+        "dataSorteio": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "fonte": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["oficial", "atualizado"],
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "modalidadeId",
+        "modalidadeSlug",
+        "numero",
+        "dataSorteio",
+        "fonte",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Resultado": {
+      "title": "Resultado",
+      "description": "Dezenas sorteadas e status de premiacao de um concurso",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "concursoDocId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "modalidadeSlug": {
+          "type": "string",
+          "enum": ["megasena", "lotofacil", "quina"],
+          "maxLength": 32
+        },
+        "numeroConcurso": {
+          "type": "integer"
+        },
+        "dataSorteio": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "dezenas": {
+          "type": "array"
+        },
+        "acumulou": {
+          "type": "boolean"
+        },
+        "fonte": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "concursoDocId",
+        "modalidadeSlug",
+        "numeroConcurso",
+        "dataSorteio",
+        "dezenas",
+        "acumulou",
+        "fonte",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Desdobramento": {
+      "title": "Desdobramento",
+      "description": "Conjunto salvo de combinacoes geradas a partir de dezenas selecionadas",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "modalidadeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "modalidadeSlug": {
+          "type": "string",
+          "enum": ["megasena", "lotofacil", "quina"],
+          "maxLength": 32
+        },
+        "nome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "numerosBase": {
+          "type": "array"
+        },
+        "dezenasPorJogo": {
+          "type": "integer"
+        },
+        "quantidadeJogos": {
+          "type": "integer"
+        },
+        "statusConferencia": {
+          "type": "string",
+          "enum": ["nao_conferido", "conferido"],
+          "maxLength": 24
+        },
+        "totalConferencias": {
+          "type": "integer"
+        },
+        "ultimoConcursoConferido": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "modalidadeId",
+        "modalidadeSlug",
+        "nome",
+        "numerosBase",
+        "dezenasPorJogo",
+        "quantidadeJogos",
+        "statusConferencia",
+        "totalConferencias",
+        "ultimoConcursoConferido",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Combinacao": {
+      "title": "Combinacao",
+      "description": "Combinacao individual pertencente a um desdobramento salvo",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "desdobramentoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "modalidadeSlug": {
+          "type": "string",
+          "enum": ["megasena", "lotofacil", "quina"],
+          "maxLength": 32
+        },
+        "indice": {
+          "type": "integer"
+        },
+        "dezenas": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "desdobramentoId",
+        "modalidadeSlug",
+        "indice",
+        "dezenas",
+        "createdAt"
+      ]
+    },
+    "Conferencia": {
+      "title": "Conferencia",
+      "description": "Registro de conferencia de um desdobramento ou jogos manuais contra um concurso",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "modalidadeSlug": {
+          "type": "string",
+          "enum": ["megasena", "lotofacil", "quina"],
+          "maxLength": 32
+        },
+        "concursoNumero": {
+          "type": "integer"
+        },
+        "dataSorteio": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "dezenasSorteadas": {
+          "type": "array"
+        },
+        "tipoOrigem": {
+          "type": "string",
+          "enum": ["desdobramento", "manual"],
+          "maxLength": 24
+        },
+        "desdobramentoId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "desdobramentoNome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "totalJogos": {
+          "type": "integer"
+        },
+        "totalPremiados": {
+          "type": "integer"
+        },
+        "melhorAcerto": {
+          "type": "integer"
+        },
+        "resumoAcertos": {
+          "type": "object"
+        },
+        "jogosConferidos": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "modalidadeSlug",
+        "concursoNumero",
+        "dataSorteio",
+        "dezenasSorteadas",
+        "tipoOrigem",
+        "desdobramentoId",
+        "desdobramentoNome",
+        "totalJogos",
+        "totalPremiados",
+        "melhorAcerto",
+        "resumoAcertos",
+        "jogosConferidos",
+        "createdAt"
+      ]
+    },
+    "Configuracao": {
+      "title": "Configuracao",
+      "description": "Preferencias pessoais e configuracoes de coleta do usuario",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "modalidadePadrao": {
+          "type": "string",
+          "enum": ["megasena", "lotofacil", "quina"],
+          "maxLength": 32
+        },
+        "atualizacaoAutomatica": {
+          "type": "boolean"
+        },
+        "intervaloMinutos": {
+          "type": "integer"
+        },
+        "tema": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "maxLength": 16
+        },
+        "emailProprietario": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "modalidadePadrao",
+        "atualizacaoAutomatica",
+        "intervaloMinutos",
+        "tema",
+        "emailProprietario",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LogAtualizacao": {
+      "title": "LogAtualizacao",
+      "description": "Historico de execucoes e erros da coleta de resultados",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "modalidadeSlug": {
+          "type": "string",
+          "enum": ["megasena", "lotofacil", "quina", "todas"],
+          "maxLength": 32
+        },
+        "tipo": {
+          "type": "string",
+          "enum": ["manual", "automatica"],
+          "maxLength": 24
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sucesso", "erro", "parcial"],
+          "maxLength": 24
+        },
+        "fonte": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "concursosEncontrados": {
+          "type": "integer"
+        },
+        "concursosNovos": {
+          "type": "integer"
+        },
+        "mensagem": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "modalidadeSlug",
+        "tipo",
+        "status",
+        "fonte",
+        "concursosEncontrados",
+        "concursosNovos",
+        "mensagem",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/modalidades/{modalidadeDocId}": {
+      "schema": {
+        "$ref": "#/entities/Modalidade"
+      },
+      "description": "Modalidades lotericas configuradas por usuario"
+    },
+    "/concursos/{concursoDocId}": {
+      "schema": {
+        "$ref": "#/entities/Concurso"
+      },
+      "description": "Concursos cadastrados sem duplicidade"
+    },
+    "/resultados/{resultadoDocId}": {
+      "schema": {
+        "$ref": "#/entities/Resultado"
+      },
+      "description": "Resultados oficiais associados aos concursos"
+    },
+    "/desdobramentos/{desdobramentoId}": {
+      "schema": {
+        "$ref": "#/entities/Desdobramento"
+      },
+      "description": "Desdobramentos salvos pelo usuario"
+    },
+    "/combinacoes/{combinacaoId}": {
+      "schema": {
+        "$ref": "#/entities/Combinacao"
+      },
+      "description": "Combinacoes individuais dos desdobramentos"
+    },
+    "/conferencias/{conferenciaId}": {
+      "schema": {
+        "$ref": "#/entities/Conferencia"
+      },
+      "description": "Historico de conferencias realizadas"
+    },
+    "/configuracoes/{configDocId}": {
+      "schema": {
+        "$ref": "#/entities/Configuracao"
+      },
+      "description": "Configuracoes pessoais isoladas por usuario"
+    },
+    "/logs_atualizacao/{logId}": {
+      "schema": {
+        "$ref": "#/entities/LogAtualizacao"
+      },
+      "description": "Logs de coleta automatica e manual"
+    }
+  }
+}

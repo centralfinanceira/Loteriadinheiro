@@ -1,0 +1,6 @@
+{
+  "name": "LotoMétrica",
+  "description": "Sistema pessoal completo para análise estatística, desdobramento de números, armazenamento de jogos e conferência de resultados das loterias brasileiras.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
